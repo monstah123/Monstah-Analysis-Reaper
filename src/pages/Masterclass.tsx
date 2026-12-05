@@ -124,33 +124,96 @@ const TrainingModules = [
   {
     id: 'squeeze',
     title: '🛰️ Module 5: The Monstah Squeeze Radar',
-    subtitle: 'Exploiting Big Money vs. Retail Divergence',
+    subtitle: 'Reading the Squeeze Detection Panel, Jackpot Alerts & Divergence Log',
     content: (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
         <div style={{ padding: '1.5rem', background: 'rgba(67, 56, 202, 0.05)', borderRadius: '12px', border: '1px solid rgba(67, 56, 202, 0.2)' }}>
-           <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: '#818cf8' }}>⚡ UNDERSTANDING THE DIVERGENCE</h3>
+           <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: '#818cf8' }}>📡 WHAT THE SQUEEZE DETECTION OPTION DOES</h3>
            <p style={{ fontSize: '0.9rem', color: '#94a3b8', lineHeight: 1.6 }}>
-             The "Squeeze" is the most powerful signal in the Reaper arsenal. It occurs when **Institutional (COT)** and **Retail (Myfxbook)** positioning are polar opposites.
+             The Squeeze Radar sits at the top of the <strong>Sentiment</strong> page. It continuously compares <strong>Institutional (COT)</strong> positioning against the <strong>retail small-trader proxy</strong> and lights up the moment the two sides become polar opposites. A squeeze is not a lagging indicator you hunt for — the panel hunts it for you, then tells you which side is trapped.
            </p>
            <div className="masterclass-inner-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem' }}>
               <div style={{ background: '#3b82f61a', padding: '1rem', borderRadius: '8px', border: '1px solid #3b82f644' }}>
                  <strong style={{ color: '#3b82f6', fontSize: '0.85rem' }}>BLUE BAR (INSTITUTIONS)</strong>
-                 <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '4px 0' }}>Represents the "Smart Money" who drive the market trends.</p>
+                 <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '4px 0' }}>The "Smart Money" side — CFTC commercial / non-commercial net positioning. This is the direction you trade.</p>
               </div>
               <div style={{ background: '#ef44441a', padding: '1rem', borderRadius: '8px', border: '1px solid #ef444444' }}>
-                 <strong style={{ color: '#ef4444', fontSize: '0.85rem' }}>RED BAR (RETAIL)</strong>
-                 <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '4px 0' }}>Represents the "Hobbyist" herd often trapped in the wrong direction.</p>
+                 <strong style={{ color: '#ef4444', fontSize: '0.85rem' }}>RED BAR (RETAIL — NON-REPT)</strong>
+                 <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '4px 0' }}>The crowd, proxied by CFTC <strong>non-reportable</strong> (small-trader) longs. When this bar points the other way, the herd is trapped.</p>
               </div>
            </div>
         </div>
 
+        <div style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+           <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: '#fff' }}>🧭 ANATOMY OF THE PANEL — WHAT EVERY ELEMENT MEANS</h3>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+             {[
+               { label: '📡 MONSTAH SQUEEZE RADAR', color: '#818cf8', desc: 'Idle state. The engine is scanning but no asset currently meets the divergence threshold. Nothing to trade yet.' },
+               { label: '📡 MONSTAH SQUEEZE DETECTED', color: '#fff', desc: 'Active state. At least one asset is showing extreme institutional-vs-retail divergence right now. The panel turns deep indigo and pulses.' },
+               { label: '🔔 JACKPOT ALERTS ON / OFF', color: '#6366f1', desc: 'ON: a fresh detection plays the jackpot SFX once, the moment the divergence forms. OFF: silent monitoring — squeezes are still detected and logged, you just get no sound. This toggle controls terminal-wide audio.' },
+               { label: 'HIGH CONVICTION', color: '#a5b4fc', desc: 'Shown beside the toggle only while a live squeeze exists. It is a panel state badge, not a per-asset grade — every card under it has already passed the 65/35 test.' },
+               { label: 'BLUE / RED BARS + %', color: '#3b82f6', desc: 'Blue = institutional long share, red = retail long share. The wider the gap between the bars, the more violent the eventual squeeze.' },
+               { label: '📟 RECENT SQUEEZE LOG', color: '#94a3b8', desc: 'Timestamped history of fresh detections, newest first (max 10). One row per asset + direction, so the same squeeze never stacks duplicates. CLEAR LOG wipes it.' },
+             ].map(item => (
+               <div key={item.label} style={{ display: 'flex', gap: '1rem', padding: '0.75rem', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
+                 <strong style={{ color: item.color, minWidth: '200px', fontSize: '0.75rem' }}>{item.label}</strong>
+                 <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{item.desc}</span>
+               </div>
+             ))}
+           </div>
+        </div>
+
+        <div style={{ padding: '1.5rem', background: 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)', borderRadius: '12px', border: '2px solid #4338ca' }}>
+           <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: '#c7d2fe' }}>🔬 WORKED EXAMPLE — ETHEREUM LONG SQUEEZE</h3>
+           <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+             <div style={{ color: '#fff', fontWeight: 900, fontSize: '0.8rem', letterSpacing: '0.05em' }}>📡 MONSTAH SQUEEZE DETECTED</div>
+             <div style={{ color: '#818cf8', fontSize: '0.7rem' }}>Extreme Institutional vs Retail Divergence Identified</div>
+             <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
+               <span style={{ background: '#4338ca', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '9px', fontWeight: 800 }}>🔔 JACKPOT ALERTS ON</span>
+               <span style={{ background: '#4338ca', color: '#fff', padding: '2px 8px', borderRadius: '20px', fontSize: '9px', fontWeight: 900 }}>HIGH CONVICTION</span>
+               <span style={{ background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', padding: '2px 8px', borderRadius: '4px', fontSize: '9px', fontWeight: 800 }}>ETHEREUM</span>
+               <span style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e', padding: '2px 8px', borderRadius: '4px', fontSize: '9px', fontWeight: 900 }}>LONG SQUEEZE</span>
+             </div>
+             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.25rem' }}>
+               <span>Institutions: <b style={{ color: '#3b82f6' }}>68% L</b></span>
+               <span>Retail (non-rept): <b style={{ color: '#ef4444' }}>29% L</b></span>
+             </div>
+           </div>
+           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '1rem' }}>
+             {[
+               { k: 'Institutions: 68% L', v: '68% long / 32% short. Smart money is leaning long.' },
+               { k: 'Retail: 29% L', v: '29% long / 71% short. The crowd is heavily short the same asset.' },
+               { k: 'Divergence gap', v: '68 − 29 = 39 points. That is a wide, high-conviction gap — well past the 65/35 trigger.' },
+               { k: 'Verdict: LONG SQUEEZE', v: 'Shorts are trapped. As price rises, they are forced to buy back, fueling the move. Trade LONG, with institutions.' },
+             ].map(row => (
+               <div key={row.k} style={{ display: 'flex', gap: '1rem', padding: '0.6rem 0.75rem', background: 'rgba(0,0,0,0.25)', borderRadius: '6px' }}>
+                 <strong style={{ color: '#c7d2fe', minWidth: '170px', fontSize: '0.75rem' }}>{row.k}</strong>
+                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{row.v}</span>
+               </div>
+             ))}
+           </div>
+        </div>
+
         <div style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', borderLeft: '4px solid #4ade80' }}>
-           <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem', color: '#4ade80' }}>TRADING THE RADAR</h3>
-           <ol style={{ fontSize: '0.9rem', color: '#e2e8f0', lineHeight: 1.6, paddingLeft: '1.2rem' }}>
-              <li><strong>Scan the Radar:</strong> Look for pairs flagged as "LONG SQUEEZE" or "SHORT SQUEEZE".</li>
-              <li><strong>Confirm Divergence:</strong> Ensure Institutions are {'>'} 65% in one direction and Retail is {'>'} 65% in the OTHER.</li>
-              <li><strong>The Edge:</strong> Bet WITH the Institutions and AGAINST the Retail herd. The market moves toward where the retail pain is highest.</li>
+           <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem', color: '#4ade80' }}>🎯 TRADING THE RADAR — STEP BY STEP</h3>
+           <ol style={{ fontSize: '0.9rem', color: '#e2e8f0', lineHeight: 1.7, paddingLeft: '1.2rem' }}>
+              <li><strong>Wait for DETECTED:</strong> Ignore the panel in RADAR/scanning mode. Only act when it flips to <strong>MONSTAH SQUEEZE DETECTED</strong> with the HIGH CONVICTION badge.</li>
+              <li><strong>Confirm the polarity:</strong> One side must be <strong>{'>='} 65% long</strong> and the other <strong>{'<='} 35% long</strong> (i.e. roughly 65%+ short). Anything inside that band is noise.</li>
+              <li><strong>Name the squeeze:</strong> <strong style={{ color: '#22c55e' }}>LONG SQUEEZE</strong> = institutions long, retail short → trapped shorts squeeze price UP. <strong style={{ color: '#ef4444' }}>SHORT SQUEEZE</strong> = institutions short, retail long → trapped longs squeeze price DOWN.</li>
+              <li><strong>Cross-check confluence:</strong> Open the asset and verify the Reaper Score / Trend agree with the institutional side. Squeeze plus matching trend is an A+ setup; squeeze against the trend is a fade only.</li>
+              <li><strong>Enter with the smart money:</strong> Trade in the institutional direction, never with the herd. Place stops beyond structure, size at 1–2% risk with the Position Calculator.</li>
+              <li><strong>Manage the exit:</strong> The log timestamp is your clock. When the bars converge back inside 65/35 or the COT side flips, the thesis is dead — take profit or stand down.</li>
            </ol>
+        </div>
+
+        <div style={{ padding: '1.5rem', background: 'rgba(245, 158, 11, 0.05)', borderRadius: '12px', borderLeft: '4px solid #f59e0b' }}>
+           <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem', color: '#f59e0b' }}>⚠️ FALSE POSITIVES & INVALIDATION</h3>
+           <ul style={{ fontSize: '0.85rem', color: '#e2e8f0', lineHeight: 1.8, paddingLeft: '1.2rem' }}>
+              <li><strong>COT lag:</strong> Institutional data is a weekly CFTC snapshot (Tuesday positions, Friday release). A squeeze is a <em>bias</em>, not a same-minute trigger — expect it to persist for days.</li>
+              <li><strong>Proxy, not a broker book:</strong> "Retail (non-rept)" is the CFTC non-reportable small-trader proxy, not a live retail broker feed. Treat it as a directional crowd signal.</li>
+              <li><strong>No re-announcements:</strong> Alerts fire only on fresh transitions (one row per asset + direction). If a squeeze already existed before you opened the terminal, it shows on the panel but will not replay the sound.</li>
+              <li><strong>Never chase:</strong> If price has already run vertically into the squeeze, wait for a pullback toward structure. Entering at the extreme turns the edge into the crowd's exit liquidity.</li>
+           </ul>
         </div>
       </div>
     )

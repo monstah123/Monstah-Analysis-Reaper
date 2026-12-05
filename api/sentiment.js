@@ -9,7 +9,7 @@ export default async function handler(req, res) {
         'US30': { id: ['DJIA CONSOLIDATED', 'DJIA', 'DOW JONES'], category: 'Indices' },
         'SP500': { id: ['S&P 500', 'SPX', 'E-MINI S&P'], category: 'Indices' },
         'NASDAQ': { id: ['NASDAQ', 'NDX', 'E-MINI NASDAQ'], category: 'Indices' },
-        'DAX': { id: ['DAX', 'GERMANY', 'MSCI'], category: 'Indices' },
+        'DAX': { id: ['MSCI EAFE'], category: 'Indices' },
         'NIKKEI': { id: ['NIKKEI'], category: 'Indices' },
         'GOLD': { id: ['GOLD'], category: 'Commodities' },
         'SILVER': { id: ['SILVER'], category: 'Commodities' },
@@ -45,11 +45,13 @@ export default async function handler(req, res) {
         };
 
         // Precision Strike: Full Registry Coverage
+        // Corrected CFTC market names: 'NZ DOLLAR' (not 'NEW ZEALAND DOLLAR'),
+        // 'SOL - ' for Solana futures, 'MSCI EAFE' as the DAX proxy (no CFTC DAX contract exists).
         const financialKeywords = [
-            'DJIA', 'S&P 500', 'NASDAQ', 'DAX', 'NIKKEI', 
+            'DJIA', 'S&P 500', 'NASDAQ', 'MSCI EAFE', 'NIKKEI', 
             'EURO FX', 'BRITISH POUND', 'JAPANESE YEN', 
-            'AUSTRALIAN DOLLAR', 'NEW ZEALAND DOLLAR', 'CANADIAN DOLLAR', 'SWISS FRANC',
-            'GOLD', 'SILVER', 'COPPER', 'BITCOIN', 'ETHER'
+            'AUSTRALIAN DOLLAR', 'NZ DOLLAR', 'CANADIAN DOLLAR', 'SWISS FRANC',
+            'GOLD', 'SILVER', 'COPPER', 'BITCOIN', 'ETHER', 'SOL -'
         ];
         const commodityKeywords = ['BRENT', 'CRUDE OIL', 'WTI'];
         const allKeywords = [...financialKeywords, ...commodityKeywords];

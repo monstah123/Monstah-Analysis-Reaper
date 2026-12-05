@@ -102,7 +102,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     status: 'IRON HOLD'
   });
   const [squeezeAlerts, setSqueezeAlerts] = useLocalStorage<{ assetId: string, name: string, type: string, timestamp: number }[]>('mar_squeeze_alerts', []);
-  const lastSqueezeRef = useRef<Set<string>>(new Set());
+  // Seed from existing alert history on first run after upgrade, so a reload or
+  // deploy doesn't re-announce squeezes that are already known.
+  const [squeezeSeen, setSqueezeSeen] = useLocalStorage<string[]>('mar_squeeze_seen', squeezeAlerts.map(a => a.assetId));
+  const lastSqueezeRef = useRef<Set<string>>(new Set(squeezeSeen));
   const refreshRef = useRef(false);
 
   const playMoneySound = useCallback((isForce = false) => {
@@ -488,6 +491,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // --- Neural Sound Scraper - Squeeze Alerts ---
   useEffect(() => {
     const currentSqueezes = new Set<string>();
+    const seen = lastSqueezeRef.current;
     let triggered = false;
 
     assets.forEach(a => {
@@ -506,10 +510,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       if (isSqueeze) {
         currentSqueezes.add(a.id);
-        if (!lastSqueezeRef.current.has(a.id)) {
+        if (!seen.has(a.id)) {
            triggered = true;
            const type = iLP > rLP ? 'LONG SQUEEZE' : 'SHORT SQUEEZE';
-           setSqueezeAlerts(prev => [{ assetId: a.id, name: a.name, type, timestamp: Date.now() }, ...prev].slice(0, 10));
+           setSqueezeAlerts(prev => {
+             // One row per asset+type so a race or rediscovery can't stack duplicates.
+             const withoutDuplicate = prev.filter(x => !(x.assetId === a.id && x.type === type));
+             return [{ assetId: a.id, name: a.name, type, timestamp: Date.now() }, ...withoutDuplicate].slice(0, 10);
+           });
         }
       }
     });
@@ -518,8 +526,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       console.log('--- MONSTAH SQUEEZE DETECTED ---');
       if (audioEnabled) playSqueezeSound(true);
     }
-    lastSqueezeRef.current = currentSqueezes;
-  }, [assets, audioEnabled, playSqueezeSound, setSqueezeAlerts]);
+
+    // Persist the active squeeze set so page reloads / deploys don't re-announce
+    // squeezes that are already known; only fresh transitions produce an alert.
+    const changed = seen.size !== currentSqueezes.size || [...currentSqueezes].some(id => !seen.has(id));
+    if (changed) {
+      lastSqueezeRef.current = currentSqueezes;
+      setSqueezeSeen([...currentSqueezes]);
+    }
+  }, [assets, audioEnabled, playSqueezeSound, setSqueezeAlerts, setSqueezeSeen]);
 
   const contextValue = {
     apiKeys, setApiKeys, assets, marketData, isRefreshing, lastRefresh,

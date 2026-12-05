@@ -258,7 +258,7 @@ async function getMacro() {
     console.log('[Macro] Fetching FRED data...');
     const results = await Promise.allSettled([
         fetchJson(`https://api.stlouisfed.org/fred/series/observations?series_id=GDP&api_key=${FRED_KEY}&file_type=json&sort_order=desc&limit=2`),
-        fetchJson(`https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&api_key=${FRED_KEY}&file_type=json&sort_order=desc&limit=2&units=pch`),
+        fetchJson(`https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&api_key=${FRED_KEY}&file_type=json&sort_order=desc&limit=2&units=pc1`),
         fetchJson(`https://api.stlouisfed.org/fred/series/observations?series_id=FEDFUNDS&api_key=${FRED_KEY}&file_type=json&sort_order=desc&limit=1`),
         fetchJson(`https://api.stlouisfed.org/fred/series/observations?series_id=PAYEMS&api_key=${FRED_KEY}&file_type=json&sort_order=desc&limit=2`),
         fetchJson(`https://api.stlouisfed.org/fred/series/observations?series_id=DGS2&api_key=${FRED_KEY}&file_type=json&sort_order=desc&limit=1`),
@@ -285,6 +285,12 @@ async function getMacro() {
             : null,
         FedRate: fedRes.status === 'fulfilled' && fedObs.length > 0 ? parseFloat(fedObs[0].value) : null,
         NFP: nfpRes.status === 'fulfilled' && nfpObs.length > 1 ? parseFloat(nfpObs[0].value) - parseFloat(nfpObs[1].value) : null,
+        dates: {
+            GDP: gdpObs[0]?.date ?? null,
+            CPI: cpiObs[0]?.date ?? null,
+            FedRate: fedObs[0]?.date ?? null,
+            NFP: nfpObs[0]?.date ?? null
+        },
         yields: {
             y2: y2Res.status === 'fulfilled' ? parseFloat(y2Res.value.observations[0]?.value) : null,
             y10: y10Res.status === 'fulfilled' ? parseFloat(y10Res.value.observations[0]?.value) : null,

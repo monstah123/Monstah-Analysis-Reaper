@@ -68,7 +68,7 @@ export default async function handler(req, res) {
 
         const [resGdp, resCpi, resFed, resNfp, resY2, resY10, resY30, resY3M] = await Promise.allSettled([
             axios.get(`https://api.stlouisfed.org/fred/series/observations?series_id=GDP&api_key=${fredKey}&file_type=json&sort_order=desc&limit=2`),
-            axios.get(`https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&api_key=${fredKey}&file_type=json&sort_order=desc&limit=2&units=pch`),
+            axios.get(`https://api.stlouisfed.org/fred/series/observations?series_id=CPIAUCSL&api_key=${fredKey}&file_type=json&sort_order=desc&limit=2&units=pc1`),
             axios.get(`https://api.stlouisfed.org/fred/series/observations?series_id=FEDFUNDS&api_key=${fredKey}&file_type=json&sort_order=desc&limit=1`),
             axios.get(`https://api.stlouisfed.org/fred/series/observations?series_id=PAYEMS&api_key=${fredKey}&file_type=json&sort_order=desc&limit=2`),
             axios.get(`https://api.stlouisfed.org/fred/series/observations?series_id=DGS2&api_key=${fredKey}&file_type=json&sort_order=desc&limit=1`),
@@ -278,7 +278,13 @@ export default async function handler(req, res) {
             FedRate: resFed.status === 'fulfilled' && fedObs.length > 0 ? parseFloat(fedObs[0].value) : null,
             NFP: resNfp.status === 'fulfilled' && nfpObs.length > 1 
                 ? parseFloat(nfpObs[0].value) - parseFloat(nfpObs[1].value)
-                : null
+                : null,
+            dates: {
+                GDP: gdpObs[0]?.date ?? null,
+                CPI: cpiObs[0]?.date ?? null,
+                FedRate: fedObs[0]?.date ?? null,
+                NFP: nfpObs[0]?.date ?? null
+            }
         };
 
         const yields = {

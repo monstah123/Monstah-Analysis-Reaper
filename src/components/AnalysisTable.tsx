@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { AssetData } from '../data/assetRegistry';
+import { useApp } from '../contexts/AppContext';
 
 const getValueClass = (value: number): string => {
   if (value >= 2) return 'val-pos-high';
@@ -26,12 +27,19 @@ interface AnalysisTableProps {
 }
 
 const columns = [
-  { key: 'cot', label: 'COT', hideMobile: false },
-  { key: 'gdp', label: 'GDP', hideMobile: true },
-  { key: 'inflation', label: 'CPI', hideMobile: true },
-  { key: 'employmentChange', label: 'Jobs', hideMobile: true },
-  { key: 'interestRates', label: 'Rates', hideMobile: true },
+  { key: 'cot', label: 'COT', hideMobile: false, hint: 'Institutional COT positioning score (per instrument).' },
+  { key: 'gdp', label: 'GDP', hideMobile: true, hint: 'US GDP score — global macro backdrop, identical on every row.' },
+  { key: 'inflation', label: 'US CPI', hideMobile: true, hint: 'US CPI (YoY) score — global macro backdrop, identical on every row.' },
+  { key: 'employmentChange', label: 'US Jobs', hideMobile: true, hint: 'US Non-Farm Payrolls monthly change score — global macro backdrop, identical on every row.' },
+  { key: 'interestRates', label: 'US Rates', hideMobile: true, hint: 'US Fed Funds rate score — global macro backdrop, identical on every row.' },
 ];
+
+const formatMacroDate = (date?: string | null): string => {
+  if (!date) return '';
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+};
 
 const getScoreColor = (score: number): string => {
   if (score >= 8) return '#22c55e'; // Green for Very Bullish (Monstah Style)
@@ -44,6 +52,13 @@ const getScoreColor = (score: number): string => {
 
 const AnalysisTable: React.FC<AnalysisTableProps> = ({ assets, onRowClick }) => {
   const playedSqueeze = useRef<Set<string>>(new Set());
+  const { macroData } = useApp();
+
+  const macroMeta: Record<string, { label: string; value: number | null | undefined; unit: string; date?: string | null }> = {
+    inflation: { label: 'US CPI', value: macroData?.CPI, unit: '% YoY', date: macroData?.dates?.CPI },
+    employmentChange: { label: 'US Non-Farm Payrolls', value: macroData?.NFP, unit: 'k monthly change', date: macroData?.dates?.NFP },
+    interestRates: { label: 'US Fed Funds Rate', value: macroData?.FedRate, unit: '%', date: macroData?.dates?.FedRate },
+  };
 
   useEffect(() => {
     let hasNewSqueeze = false;
@@ -81,7 +96,7 @@ const AnalysisTable: React.FC<AnalysisTableProps> = ({ assets, onRowClick }) => 
               <th className="th-bias">Bias</th>
               <th className="th-score">Score</th>
               {columns.map((col) => (
-                <th key={col.key} className={`th-metric ${col.hideMobile ? 'hide-mobile' : ''}`}>
+                <th key={col.key} className={`th-metric ${col.hideMobile ? 'hide-mobile' : ''}`} title={col.hint}>
                   {col.label}
                 </th>
               ))}
@@ -145,13 +160,20 @@ const AnalysisTable: React.FC<AnalysisTableProps> = ({ assets, onRowClick }) => 
                     {Math.abs(asset.score) >= 6 && <span style={{ fontSize: '1rem' }}>🏗️</span>}
                   </div>
                 </td>
-                {columns.map((col) => (
+                {columns.map((col) => {
+                  const meta = macroMeta[col.key];
+                  const macroTitle = meta && meta.value !== null && meta.value !== undefined
+                    ? `${meta.label}: ${meta.value}${meta.unit}${meta.date ? ` · ${formatMacroDate(meta.date)}` : ''}`
+                    : undefined;
+
+                  return (
                   <td key={col.key} className={`metric-cell ${col.hideMobile ? 'hide-mobile' : ''}`}>
-                    <span className={`metric-pill ${getValueClass(asset[col.key as keyof AssetData] as number)}`}>
+                    <span className={`metric-pill ${getValueClass(asset[col.key as keyof AssetData] as number)}`} title={macroTitle} style={{ cursor: macroTitle ? 'help' : undefined }}>
                       {(asset[col.key as keyof AssetData] as number) > 0 ? `+${asset[col.key as keyof AssetData]}` : asset[col.key as keyof AssetData]}
                     </span>
                   </td>
-                ))}
+                  );
+                })}
               </tr>
               );
             })}

@@ -49,7 +49,7 @@ interface AppContextType {
   addAsset: (asset: AssetData) => void;
   removeAsset: (id: string) => void;
   yields: { y2: number; y10: number; y30: number; y3m: number };
-  macroData: { GDP: number | null; CPI: number | null; FedRate: number | null; NFP: number | null; PMI: number | null } | null;
+  macroData: { GDP: number | null; CPI: number | null; FedRate: number | null; NFP: number | null; PMI: number | null; dates?: { GDP?: string | null; CPI?: string | null; FedRate?: string | null; NFP?: string | null } | null } | null;
   audioEnabled: boolean;
   setAudioEnabled: (v: boolean) => void;
   playMoneySound: (isForce?: boolean) => void;
@@ -244,9 +244,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Update global Macro scores from Neural Matrix 9.0
       if (neuralMacro) {
         scores.gdp = (neuralMacro.GDP || 0) >= 3 ? 2 : (neuralMacro.GDP || 0) >= 2 ? 1 : 0;
+        // CPI is fetched as YoY % from FRED, so these bands match the macro docs (>= 3.5% hot).
         scores.inflation = (neuralMacro.CPI || 0) >= 4.5 ? -2 : (neuralMacro.CPI || 0) >= 3.5 ? -1 : 0;
-        scores.interestRates = (neuralMacro.FedRate || 0) >= 5.5 ? -1 : 0;
-        scores.employmentChange = (neuralMacro.NFP || 0) >= 280 ? 2 : (neuralMacro.NFP || 0) >= 180 ? 1 : 0;
+        // Two-sided USD score: restrictive policy supports the dollar, ultra-loose policy weighs on it.
+        scores.interestRates = (neuralMacro.FedRate || 0) >= 4.5 ? 2
+          : (neuralMacro.FedRate || 0) >= 3.5 ? 1
+          : (neuralMacro.FedRate || 0) >= 2.5 ? 0
+          : (neuralMacro.FedRate || 0) >= 1.5 ? -1 : -2;
+        // NFP arrives as a monthly change in thousands. Score both hot and contracting prints.
+        scores.employmentChange = (neuralMacro.NFP || 0) >= 200 ? 2
+          : (neuralMacro.NFP || 0) >= 75 ? 1
+          : (neuralMacro.NFP || 0) <= -100 ? -2
+          : (neuralMacro.NFP || 0) <= -1 ? -1 : 0;
       }
 
       // 5. Institutional Purity Lockdown: Removed all retail and synthetic news fallbacks.

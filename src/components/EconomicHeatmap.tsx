@@ -31,7 +31,8 @@ interface MacroDataRow {
 const formatValue = (val: number | null, formatType: string) => {
   if (val === null) return '---';
   if (formatType === '%') return `${val.toFixed(1)}%`;
-  if (formatType === 'M') return val > 1000 ? `${(val / 1000000).toFixed(2)}M` : `${(val / 1000).toFixed(2)}M`;
+  // FRED reports JOLTS (JTSJOL) in thousands, so 7739 -> 7.74M.
+  if (formatType === 'M') return `${(val / 1000).toFixed(2)}M`;
   if (formatType === 'K') return val > 1000 ? `${(val / 1000).toFixed(0)}K` : `${val.toFixed(0)}K`;
   return val.toFixed(1);
 };
@@ -60,8 +61,11 @@ const EconomicHeatmap: React.FC = () => {
             const actual = parseFloat(json.observations[0].value);
             const prev = parseFloat(json.observations[1].value);
             
-            // Format Date (e.g., "Oct 1, 25")
-            const dateObj = new Date(json.observations[0].date);
+            // Format Date (e.g., "Oct 1, 26").
+            // Parse YYYY-MM-DD as local components: `new Date('2026-10-01')` is UTC
+            // midnight and shifts to the previous day/month in western timezones.
+            const [dy, dm, dd] = json.observations[0].date.split('-').map(Number);
+            const dateObj = new Date(dy, dm - 1, dd);
             const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
 
             const isHigher = actual > prev;

@@ -200,6 +200,17 @@ export default async function handler(req, res) {
                     [changeLong, changeShort] = [changeShort, changeLong];
                 }
 
+                // Retail proxy: CFTC non-reportable positions (small traders below reporting threshold).
+                // Kept in separate fields so the Squeeze Radar can use it without changing other retail displays.
+                const retailLongRaw = parseInt(match.nonrept_positions_long_all ?? match.nonrept_positions_long ?? 0) || 0;
+                const retailShortRaw = parseInt(match.nonrept_positions_short_all ?? match.nonrept_positions_short ?? 0) || 0;
+                const retailTotal = retailLongRaw + retailShortRaw;
+                let retailProxyLong = retailTotal > 0 ? (retailLongRaw / retailTotal) * 100 : null;
+                let retailProxyShort = retailProxyLong !== null ? 100 - retailProxyLong : null;
+                if (['USDJPY', 'USDCHF', 'USDCAD'].includes(assetId) && retailProxyLong !== null) {
+                    [retailProxyLong, retailProxyShort] = [retailProxyShort, retailProxyLong];
+                }
+
                 const reportDate = match.report_date_as_yyyy_mm_dd?.split('T')[0] || 'Recent';
                 // DAX has no CFTC contract; it is mapped to MSCI EAFE, so label it as a proxy.
                 const sourceLabel = assetId === 'DAX'
@@ -213,10 +224,19 @@ export default async function handler(req, res) {
                     contractsShort: short,
                     changeLong: changeLong,
                     changeShort: changeShort,
+                    retailProxyLong: retailProxyLong !== null ? +retailProxyLong.toFixed(1) : null,
+                    retailProxyShort: retailProxyShort !== null ? +retailProxyShort.toFixed(1) : null,
                     source: sourceLabel
                 };
             }
         }
+
+        // Retail proxy synthesis for cross pairs (average of the two legs)
+        const avgRetailProxy = (a, b) => {
+            if (typeof a?.retailProxyLong !== 'number' || typeof b?.retailProxyLong !== 'number') return {};
+            const long = +(((a.retailProxyLong + b.retailProxyLong) / 2)).toFixed(1);
+            return { retailProxyLong: long, retailProxyShort: +(100 - long).toFixed(1) };
+        };
 
         // Final Synthesis for GBP/JPY Cross
         const gbp = results['GBPUSD'];
@@ -225,6 +245,7 @@ export default async function handler(req, res) {
             results['GBPJPY'] = {
                 longPct: +((gbp.longPct + jpy.longPct) / 2).toFixed(1),
                 shortPct: +((gbp.shortPct + jpy.shortPct) / 2).toFixed(1),
+                ...avgRetailProxy(gbp, jpy),
                 source: 'Institutional Cross Synthesis'
             };
         }
@@ -235,6 +256,7 @@ export default async function handler(req, res) {
             results['GBPNZD'] = {
                 longPct: synthLong,
                 shortPct: +(100 - synthLong).toFixed(1),
+                ...avgRetailProxy(gbp, nzd),
                 source: 'Institutional Cross Synthesis'
             };
         }

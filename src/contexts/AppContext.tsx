@@ -395,6 +395,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return {
             ...a, ...scores,
             retailLong: 50, retailShort: 50, // Defaulted to neutral (Purged Retail)
+            retailProxyLong: typeof data?.retailProxyLong === 'number' ? data.retailProxyLong : (a.retailProxyLong ?? 50),
+            retailProxyShort: typeof data?.retailProxyShort === 'number' ? data.retailProxyShort : (a.retailProxyShort ?? 50),
             cotLong: cL, cotShort: cS,
             longPct: cPct ?? 50,
             retailPos: 0, // Purged Retail
@@ -485,18 +487,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // --- Neural Sound Scraper - Squeeze Alerts ---
   useEffect(() => {
-    if (!audioEnabled) return;
-    
     const currentSqueezes = new Set<string>();
     let triggered = false;
 
     assets.forEach(a => {
+      // Institutional vs CFTC non-reportable (small-trader) positioning.
+      const iLong = a.cotLong || 0;
+      const iShort = a.cotShort || 0;
+      const rLong = a.retailProxyLong || 0;
+      const rShort = a.retailProxyShort || 0;
+      if (iLong + iShort === 0 || rLong + rShort === 0) return;
+
       // Institutional Thresholds: 65% is where the pain starts for the other side
-      const iLP = ( (a.cotLong || 0) / ((a.cotLong || 0) + (a.cotShort || 0)) ) * 100;
-      const rLP = ( (a.retailLong || 0) / ((a.retailLong || 0) + (a.retailShort || 0)) ) * 100;
-      
+      const iLP = (iLong / (iLong + iShort)) * 100;
+      const rLP = (rLong / (rLong + rShort)) * 100;
+
       const isSqueeze = (iLP >= 65 && rLP <= 35) || (iLP <= 35 && rLP >= 65);
-      
+
       if (isSqueeze) {
         currentSqueezes.add(a.id);
         if (!lastSqueezeRef.current.has(a.id)) {
@@ -509,7 +516,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (triggered) {
       console.log('--- MONSTAH SQUEEZE DETECTED ---');
-      playSqueezeSound(true);
+      if (audioEnabled) playSqueezeSound(true);
     }
     lastSqueezeRef.current = currentSqueezes;
   }, [assets, audioEnabled, playSqueezeSound, setSqueezeAlerts]);

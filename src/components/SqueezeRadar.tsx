@@ -14,8 +14,9 @@ const SqueezeRadar: React.FC<SqueezeRadarProps> = ({ assets }) => {
     return assets.filter(a => {
       const iLong = a.cotLong || 0;
       const iShort = a.cotShort || 0;
-      const rLong = a.retailLong || 0;
-      const rShort = a.retailShort || 0;
+      // Retail proxy: CFTC non-reportable (small-trader) positioning.
+      const rLong = a.retailProxyLong || 0;
+      const rShort = a.retailProxyShort || 0;
 
       const iTotal = iLong + iShort;
       const rTotal = rLong + rShort;
@@ -29,7 +30,7 @@ const SqueezeRadar: React.FC<SqueezeRadarProps> = ({ assets }) => {
       return (iLongPct >= 65 && rLongPct <= 35) || (iLongPct <= 35 && rLongPct >= 65);
     }).map(a => {
       const iLongPct = Math.round(( (a.cotLong || 0) / ((a.cotLong || 0) + (a.cotShort || 0)) ) * 100);
-      const rLongPct = Math.round(( (a.retailLong || 0) / ((a.retailLong || 0) + (a.retailShort || 0)) ) * 100);
+      const rLongPct = Math.round(( (a.retailProxyLong || 0) / ((a.retailProxyLong || 0) + (a.retailProxyShort || 0)) ) * 100);
       const type = iLongPct > rLongPct ? 'LONG SQUEEZE' : 'SHORT SQUEEZE';
       return { ...a, iLongPct, rLongPct, type };
     });
@@ -92,7 +93,7 @@ const SqueezeRadar: React.FC<SqueezeRadarProps> = ({ assets }) => {
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', marginTop: '4px' }}>
                 <span style={{ color: '#94a3b8' }}>Institutions: <b style={{ color: '#3b82f6' }}>{a.iLongPct}% L</b></span>
-                <span style={{ color: '#94a3b8' }}>Retail: <b style={{ color: '#ef4444' }}>{a.rLongPct}% L</b></span>
+                <span style={{ color: '#94a3b8' }}>Retail (non-rept): <b style={{ color: '#ef4444' }}>{a.rLongPct}% L</b></span>
               </div>
             </div>
           ))}

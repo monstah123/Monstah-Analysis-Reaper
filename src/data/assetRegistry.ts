@@ -28,6 +28,8 @@ export interface AssetData {
   longPct?: number; // Normalized institutional sentiment %
   retailLong?: number; // %
   retailShort?: number; // %
+  retailProxyLong?: number; // CFTC non-reportable long % (small-trader proxy)
+  retailProxyShort?: number; // CFTC non-reportable short %
   snatcherActive?: boolean; // True if ReaperSnatcher successfully pulled this client-side
   source?: string; // Institutional data source
   isSentimentDerived?: boolean; // True if using news fallback

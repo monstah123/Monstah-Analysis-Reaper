@@ -200,6 +200,12 @@ export default async function handler(req, res) {
                     [changeLong, changeShort] = [changeShort, changeLong];
                 }
 
+                const reportDate = match.report_date_as_yyyy_mm_dd?.split('T')[0] || 'Recent';
+                // DAX has no CFTC contract; it is mapped to MSCI EAFE, so label it as a proxy.
+                const sourceLabel = assetId === 'DAX'
+                    ? `CFTC MSCI EAFE PROXY (${reportDate})`
+                    : `CFTC ${match._ds} (${reportDate})`;
+
                 results[assetId] = {
                     longPct: +longPct.toFixed(1),
                     shortPct: +shortPct.toFixed(1),
@@ -207,7 +213,7 @@ export default async function handler(req, res) {
                     contractsShort: short,
                     changeLong: changeLong,
                     changeShort: changeShort,
-                    source: `CFTC ${match._ds} (${match.report_date_as_yyyy_mm_dd?.split('T')[0] || 'Recent'})`
+                    source: sourceLabel
                 };
             }
         }

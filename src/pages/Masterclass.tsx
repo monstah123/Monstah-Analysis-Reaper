@@ -46,8 +46,8 @@ const TrainingModules = [
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
           {[
             { label: 'GDP (Growth)', desc: 'Target > 2.0% for a strong economy. Below 0% is Recession.', icon: '📉' },
-            { label: 'Fed Rates', desc: 'Higher Rates (> 4%) = Stronger Currency Value.', icon: '🏦' },
-            { label: 'NFP (Jobs)', desc: 'Target > 200k/mo for Bullish economic pressure.', icon: '👷' }
+            { label: 'Fed Rates', desc: 'Restrictive (> 4%) = Stronger Currency. Accommodative (< 2.5%) = Weaker Currency. Two-sided for scoring.', icon: '🏦' },
+            { label: 'NFP (Jobs)', desc: 'Strong prints (> 75k) = Bullish USD. Contractions (< 0k) = Bearish USD. Two-sided scoring.', icon: '👷' }
           ].map(m => (
             <div key={m.label} style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
               <span style={{ fontSize: '1.5rem' }}>{m.icon}</span>
@@ -300,8 +300,8 @@ const TrainingModules = [
            <div style={{ marginTop: '1rem', background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
               <div style={{ fontSize: '0.85rem', color: '#fff', marginBottom: '0.5rem' }}><strong>CORE MACRO DRIVERS:</strong></div>
               <ul style={{ fontSize: '0.8rem', color: '#94a3b8', paddingLeft: '1.2rem', margin: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                 <li><strong style={{ color: '#60a5fa' }}>CPI/PCE:</strong> Inflation metrics. Higher inflation = Hawkish Fed = Bullish USD.</li>
-                 <li><strong style={{ color: '#fbbf24' }}>NFP/CLAIMS:</strong> Labor market health. Strong jobs = Resilient economy = Bullish USD.</li>
+                 <li><strong style={{ color: '#60a5fa' }}>CPI YoY:</strong> Inflation metric. Sticky ({'>'} 3.5%) scores −1 for USD bulls; soft ({'<'} 2.5%) scores +1. Higher ≠ automatically more bullish.</li>
+                 <li><strong style={{ color: '#fbbf24' }}>NFP:</strong> Monthly job change. Strong ({'>'} 75k) = Bullish USD. Contracting ({'<'} 0k) = Bearish USD. Two-sided.</li>
                  <li><strong style={{ color: '#ef4444' }}>UNRATE:</strong> Unemployment. Rising unemployment = Economic decay = Bearish USD.</li>
               </ul>
            </div>
@@ -983,3 +983,5 @@ const Masterclass: React.FC = () => {
 };
 
 export default Masterclass;
+
+

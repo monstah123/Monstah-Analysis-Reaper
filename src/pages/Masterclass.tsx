@@ -300,7 +300,7 @@ const TrainingModules = [
            <div style={{ marginTop: '1rem', background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
               <div style={{ fontSize: '0.85rem', color: '#fff', marginBottom: '0.5rem' }}><strong>CORE MACRO DRIVERS:</strong></div>
               <ul style={{ fontSize: '0.8rem', color: '#94a3b8', paddingLeft: '1.2rem', margin: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                 <li><strong style={{ color: '#60a5fa' }}>CPI YoY:</strong> Inflation metric. Sticky ({'>'} 3.5%) scores −1 for USD bulls; soft ({'<'} 2.5%) scores +1. Higher ≠ automatically more bullish.</li>
+                 <li><strong style={{ color: '#60a5fa' }}>CPI YoY:</strong> Inflation metric. Hot ({'>'} 4.5%) scores −2; sticky ({'>'} 3.5%) scores −1; below 3.5% is neutral (0). Higher ≠ automatically more bullish.</li>
                  <li><strong style={{ color: '#fbbf24' }}>NFP:</strong> Monthly job change. Strong ({'>'} 75k) = Bullish USD. Contracting ({'<'} 0k) = Bearish USD. Two-sided.</li>
                  <li><strong style={{ color: '#ef4444' }}>UNRATE:</strong> Unemployment. Rising unemployment = Economic decay = Bearish USD.</li>
               </ul>
@@ -344,6 +344,7 @@ const TrainingModules = [
                { label: 'COT Column', color: '#3b82f6', desc: 'Net institutional positioning. Positive = banks net long. Negative = banks net short.' },
                { label: 'Trend Column', color: '#22c55e', desc: 'Directional momentum from the institutional flow model. +2 = strong uptrend, -2 = strong downtrend.' },
                { label: 'Bias Badge', color: '#f59e0b', desc: 'The overall verdict: Very Bullish, Bullish, Neutral, Bearish, or Very Bearish.' },
+               { label: 'US CPI / US Jobs / US Rates', color: '#60a5fa', desc: 'Single US macro backdrop (YoY CPI, NFP monthly change, Fed Funds). Identical on every row — hover for live FRED value + date.' },
              ].map(item => (
                <div key={item.label} style={{ display: 'flex', gap: '1rem', padding: '0.75rem', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
                  <strong style={{ color: item.color, minWidth: '120px', fontSize: '0.8rem' }}>{item.label}</strong>
@@ -378,9 +379,9 @@ const TrainingModules = [
            <div className="masterclass-inner-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
              {[
                { icon: '🏛️', label: 'US Real GDP', rule: '≥ 2.5% = Robust. < 0% = Contraction. BUY the currency of a growing economy.' },
-               { icon: '⛽', label: 'Inflation (CPI)', rule: '> 3.5% = Hot (Hawkish Fed). 1.8–2.5% = Target Zone (Neutral).' },
+               { icon: '⛽', label: 'Inflation (CPI YoY)', rule: '≥ 4.5% = Hot (scores −2). ≥ 3.5% = Sticky (scores −1). < 3.5% = Neutral (0).' },
                { icon: '♟️', label: 'Fed Funds Rate', rule: '> 4% = Restrictive (USD Bullish). < 3.5% = Accommodative (USD Bearish).' },
-               { icon: '👷', label: 'Non-Farm Payrolls', rule: '> 200K = Hot economy. < 50K = Cooling. Affects USD & equities hard.' },
+               { icon: '👷', label: 'Non-Farm Payrolls', rule: '≥ 200K = Strong (+2). ≥ 75K = Firm (+1). < 0K = Contraction (Bearish).' },
              ].map(p => (
                <div key={p.label} style={{ background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '8px' }}>
                  <div style={{ fontSize: '1.2rem', marginBottom: '0.25rem' }}>{p.icon}</div>

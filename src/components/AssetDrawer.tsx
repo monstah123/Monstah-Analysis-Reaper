@@ -35,11 +35,11 @@ const getTvSymbol = (id: string): string | null => {
     'USOIL': 'TVC:USOIL',
     'UKOIL': 'TVC:UKOIL',
     'COPPER': 'TVC:COPPER',
-    'US30': 'TVC:DJI',
-    'DAX': 'TVC:DEU40',
-    'NIKKEI': 'TVC:NI225',
-    'SP500': 'TVC:SPX',
-    'NASDAQ': 'TVC:NDX',
+    'US30': 'OANDA:US30USD',
+    'DAX': 'OANDA:DE30EUR',
+    'NIKKEI': 'OANDA:JP225USD',
+    'SP500': 'OANDA:SPX500USD',
+    'NASDAQ': 'OANDA:NAS100USD',
   };
 
   const manual = map[id];

@@ -25,7 +25,8 @@ const TICKERS = {
   'USDCHF': 'USDCHF=X',
   'GBPJPY': 'GBPJPY=X',
   'GBPNZD': 'GBPNZD=X',
-  'NZDUSD': 'NZDUSD=X'
+  'NZDUSD': 'NZDUSD=X',
+  'NVDA': 'NVDA'
 };
 
 // 2026 Institutional Sentiment Baselines
@@ -48,7 +49,8 @@ const BASELINES = {
   'USDCHF': [0.7, 1.2],
   'GBPJPY': [150, 250],
   'GBPNZD': [1.5, 2.8],
-  'NZDUSD': [0.4, 0.9]
+  'NZDUSD': [0.4, 0.9],
+  'NVDA': [10, 5000]
 };
 
 export default async function handler(req, res) {

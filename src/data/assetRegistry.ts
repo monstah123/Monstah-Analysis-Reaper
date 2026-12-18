@@ -1,4 +1,4 @@
-export type AssetCategory = 'Forex' | 'Indices' | 'Commodities' | 'Crypto';
+export type AssetCategory = 'Forex' | 'Indices' | 'Stocks' | 'Commodities' | 'Crypto';
 
 export interface AssetData {
   id: string;
@@ -58,6 +58,7 @@ export const TERMINAL_ASSETS: AssetData[] = [
   { id: 'SP500', name: 'S&P 500', category: 'Indices', ticker: 'SPX', bias: 'Neutral', score: 0, basePrice: 5200, cot: 0, retailPos: 0, seasonality: 0, trend: 0, gdp: 0, mPMI: 0, sPMI: 0, retailSales: 0, inflation: 0, employmentChange: 0, unemploymentRate: 0, interestRates: 0 },
   { id: 'NZDUSD', name: 'NZD/USD', category: 'Forex', avFrom: 'NZD', avTo: 'USD', ticker: 'NZDUSD', bias: 'Neutral', score: 0, basePrice: 0.5950, cot: 0, retailPos: 0, seasonality: 0, trend: 0, gdp: 0, mPMI: 0, sPMI: 0, retailSales: 0, inflation: 0, employmentChange: 0, unemploymentRate: 0, interestRates: 0 },
   { id: 'NASDAQ', name: 'NASDAQ', category: 'Indices', ticker: 'QQQ', bias: 'Neutral', score: 0, basePrice: 17900, cot: 0, retailPos: 0, seasonality: 0, trend: 0, gdp: 0, mPMI: 0, sPMI: 0, retailSales: 0, inflation: 0, employmentChange: 0, unemploymentRate: 0, interestRates: 0 },
+  { id: 'NVDA', name: 'NVIDIA', category: 'Stocks', ticker: 'NVDA', bias: 'Neutral', score: 0, basePrice: 137.77, cot: 0, retailPos: 0, seasonality: 0, trend: 0, gdp: 0, mPMI: 0, sPMI: 0, retailSales: 0, inflation: 0, employmentChange: 0, unemploymentRate: 0, interestRates: 0 },
 ];
 
 

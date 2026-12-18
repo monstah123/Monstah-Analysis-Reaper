@@ -9,7 +9,7 @@ type FilterBias = 'All' | AssetData['bias'];
 type FilterCat = 'All' | AssetData['category'];
 
 const BIAS_FILTERS: FilterBias[] = ['All', 'Very Bullish', 'Bullish', 'Neutral', 'Bearish', 'Very Bearish'];
-const CAT_FILTERS: FilterCat[] = ['All', 'Forex', 'Indices', 'Commodities', 'Crypto'];
+const CAT_FILTERS: FilterCat[] = ['All', 'Forex', 'Indices', 'Stocks', 'Commodities', 'Crypto'];
 
 import AddAssetModal from '../components/AddAssetModal';
 import RelativePerformance from '../components/RelativePerformance';
@@ -29,6 +29,7 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     if (activeView === 'forex') setFilterCat('Forex');
     else if (activeView === 'indices') setFilterCat('Indices');
+    else if (activeView === 'stocks') setFilterCat('Stocks');
     else if (activeView === 'commodities') setFilterCat('Commodities');
     else if (activeView === 'crypto') setFilterCat('Crypto');
     else if (activeView === 'dashboard') setFilterCat('All');

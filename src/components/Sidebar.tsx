@@ -25,6 +25,7 @@ const analysisItems = [
 const marketItems = [
   { id: 'forex',       label: 'Forex',       icon: '💱' },
   { id: 'indices',     label: 'Indices',     icon: '🏦' },
+  { id: 'stocks',      label: 'Stocks',      icon: '📈' },
   { id: 'commodities', label: 'Commodities', icon: '🛢️' },
   { id: 'crypto',      label: 'Crypto',      icon: '₿'  },
 ];

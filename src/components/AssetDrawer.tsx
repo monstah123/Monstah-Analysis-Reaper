@@ -40,6 +40,7 @@ const getTvSymbol = (id: string): string | null => {
     'NIKKEI': 'OANDA:JP225USD',
     'SP500': 'OANDA:SPX500USD',
     'NASDAQ': 'OANDA:NAS100USD',
+    'NVDA': 'NASDAQ:NVDA',
   };
 
   const manual = map[id];

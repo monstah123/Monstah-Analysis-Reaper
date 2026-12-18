@@ -5,7 +5,7 @@ const Heatmap: React.FC = () => {
   const { assets, marketData, setSelectedAsset, setActiveView, playMoneySound } = useApp();
   const [filter, setFilter] = React.useState('All');
 
-  const categories = ['All', 'Forex', 'Indices', 'Commodities', 'Crypto'];
+  const categories = ['All', 'Forex', 'Indices', 'Stocks', 'Commodities', 'Crypto'];
 
   // Sort and filter assets
   const sortedAssets = useMemo(() => {

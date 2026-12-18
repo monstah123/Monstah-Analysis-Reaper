@@ -34,7 +34,8 @@ const AddAssetModal: React.FC<AddAssetModalProps> = ({ onClose }) => {
       employmentChange: 0,
       unemploymentRate: 0,
       interestRates: 0,
-      basePrice: category === 'Forex' ? 1.0 : category === 'Crypto' ? 50000 : 2000,
+      basePrice: category === 'Forex' ? 1.0 : category === 'Crypto' ? 50000 : category === 'Stocks' ? 200 : 2000,
+      ticker: category === 'Stocks' ? id.toUpperCase().replace(/[^A-Z0-9]/g, '') : undefined,
     };
 
     if (category === 'Forex') {
@@ -84,6 +85,7 @@ const AddAssetModal: React.FC<AddAssetModalProps> = ({ onClose }) => {
             <select className="sort-select settings-select" value={category} onChange={(e) => setCategory(e.target.value as AssetCategory)}>
               <option value="Forex">Forex</option>
               <option value="Indices">Indices</option>
+              <option value="Stocks">Stocks</option>
               <option value="Commodities">Commodities</option>
               <option value="Crypto">Crypto</option>
             </select>

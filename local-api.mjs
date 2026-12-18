@@ -518,7 +518,8 @@ const server = http.createServer(async (req, res) => {
             'SILVER': 'SI=F', 'COPPER': 'HG=F',
             'EURUSD': 'EURUSD=X', 'GBPUSD': 'GBPUSD=X', 'AUDUSD': 'AUDUSD=X',
             'USDJPY': 'USDJPY=X', 'USDCAD': 'USDCAD=X', 'USDCHF': 'USDCHF=X',
-            'GBPJPY': 'GBPJPY=X', 'GBPNZD': 'GBPNZD=X', 'NZDUSD': 'NZDUSD=X'
+            'GBPJPY': 'GBPJPY=X', 'GBPNZD': 'GBPNZD=X', 'NZDUSD': 'NZDUSD=X',
+            'NVDA': 'NVDA'
         };
         
         const BASELINES = {
@@ -527,7 +528,8 @@ const server = http.createServer(async (req, res) => {
             'NASDAQ': [15000, 40000], 'DAX': [15000, 40000], 'NIKKEI': [35000, 85000],
             'EURUSD': [0.8, 1.5], 'GBPUSD': [0.9, 1.8], 'AUDUSD': [0.4, 1.0],
             'USDJPY': [70, 200], 'USDCAD': [1.1, 1.6], 'USDCHF': [0.7, 1.2],
-            'GBPJPY': [150, 250], 'GBPNZD': [1.5, 2.8], 'NZDUSD': [0.4, 0.9]
+            'GBPJPY': [150, 250], 'GBPNZD': [1.5, 2.8], 'NZDUSD': [0.4, 0.9],
+            'NVDA': [10, 5000]
         };
 
         if (!symbol || !TICKERS[symbol]) {

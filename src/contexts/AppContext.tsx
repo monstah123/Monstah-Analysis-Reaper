@@ -174,7 +174,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         'DAX': [15000, 35000], 'SP500': [4000, 10000], 'NASDAQ': [15000, 35000], 
         'US30': [30000, 60000], 'NIKKEI': [35000, 75000], 'EURUSD': [0.8, 1.5],
         'GBPUSD': [0.9, 1.8], 'AUDUSD': [0.4, 1.0], 'USDJPY': [70, 200], 'USDCAD': [1.1, 1.6],
-        'NVDA': [10, 5000]
+        'NVDA': [10, 5000], 'AAPL': [1, 10000], 'AMZN': [1, 10000], 'GOOGL': [1, 10000],
+        'META': [1, 10000], 'MSFT': [1, 10000], 'IBM': [1, 10000], 'TSLA': [1, 10000],
+        'AMD': [1, 10000], 'ORCL': [1, 10000]
       };
 
       // Parallelize the Primary Pulse (v28.8)

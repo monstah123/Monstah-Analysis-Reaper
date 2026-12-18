@@ -26,7 +26,16 @@ const TICKERS = {
   'GBPJPY': 'GBPJPY=X',
   'GBPNZD': 'GBPNZD=X',
   'NZDUSD': 'NZDUSD=X',
-  'NVDA': 'NVDA'
+  'NVDA': 'NVDA',
+  'AAPL': 'AAPL',
+  'AMZN': 'AMZN',
+  'GOOGL': 'GOOGL',
+  'META': 'META',
+  'MSFT': 'MSFT',
+  'IBM': 'IBM',
+  'TSLA': 'TSLA',
+  'AMD': 'AMD',
+  'ORCL': 'ORCL'
 };
 
 // 2026 Institutional Sentiment Baselines
@@ -50,7 +59,16 @@ const BASELINES = {
   'GBPJPY': [150, 250],
   'GBPNZD': [1.5, 2.8],
   'NZDUSD': [0.4, 0.9],
-  'NVDA': [10, 5000]
+  'NVDA': [10, 5000],
+  'AAPL': [1, 10000],
+  'AMZN': [1, 10000],
+  'GOOGL': [1, 10000],
+  'META': [1, 10000],
+  'MSFT': [1, 10000],
+  'IBM': [1, 10000],
+  'TSLA': [1, 10000],
+  'AMD': [1, 10000],
+  'ORCL': [1, 10000]
 };
 
 export default async function handler(req, res) {

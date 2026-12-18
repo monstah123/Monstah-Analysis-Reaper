@@ -41,6 +41,15 @@ const getTvSymbol = (id: string): string | null => {
     'SP500': 'OANDA:SPX500USD',
     'NASDAQ': 'OANDA:NAS100USD',
     'NVDA': 'NASDAQ:NVDA',
+    'AAPL': 'NASDAQ:AAPL',
+    'AMZN': 'NASDAQ:AMZN',
+    'GOOGL': 'NASDAQ:GOOGL',
+    'META': 'NASDAQ:META',
+    'MSFT': 'NASDAQ:MSFT',
+    'IBM': 'NYSE:IBM',
+    'TSLA': 'NASDAQ:TSLA',
+    'AMD': 'NASDAQ:AMD',
+    'ORCL': 'NYSE:ORCL',
   };
 
   const manual = map[id];

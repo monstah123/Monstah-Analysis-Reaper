@@ -519,7 +519,9 @@ const server = http.createServer(async (req, res) => {
             'EURUSD': 'EURUSD=X', 'GBPUSD': 'GBPUSD=X', 'AUDUSD': 'AUDUSD=X',
             'USDJPY': 'USDJPY=X', 'USDCAD': 'USDCAD=X', 'USDCHF': 'USDCHF=X',
             'GBPJPY': 'GBPJPY=X', 'GBPNZD': 'GBPNZD=X', 'NZDUSD': 'NZDUSD=X',
-            'NVDA': 'NVDA'
+            'NVDA': 'NVDA', 'AAPL': 'AAPL', 'AMZN': 'AMZN', 'GOOGL': 'GOOGL',
+            'META': 'META', 'MSFT': 'MSFT', 'IBM': 'IBM', 'TSLA': 'TSLA',
+            'AMD': 'AMD', 'ORCL': 'ORCL'
         };
         
         const BASELINES = {
@@ -529,7 +531,9 @@ const server = http.createServer(async (req, res) => {
             'EURUSD': [0.8, 1.5], 'GBPUSD': [0.9, 1.8], 'AUDUSD': [0.4, 1.0],
             'USDJPY': [70, 200], 'USDCAD': [1.1, 1.6], 'USDCHF': [0.7, 1.2],
             'GBPJPY': [150, 250], 'GBPNZD': [1.5, 2.8], 'NZDUSD': [0.4, 0.9],
-            'NVDA': [10, 5000]
+            'NVDA': [10, 5000], 'AAPL': [1, 10000], 'AMZN': [1, 10000], 'GOOGL': [1, 10000],
+            'META': [1, 10000], 'MSFT': [1, 10000], 'IBM': [1, 10000], 'TSLA': [1, 10000],
+            'AMD': [1, 10000], 'ORCL': [1, 10000]
         };
 
         if (!symbol || !TICKERS[symbol]) {

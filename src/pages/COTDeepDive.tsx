@@ -16,20 +16,23 @@ const COTDeepDive: React.FC = () => {
       
       // Data Integrity Check: If total is 0, it means the Institutional feed hasn't mapped this asset yet.
       // We check a.isSentimentDerived because news analytics assets won't have cLong/cShort counts.
+      const isStock = a.category === 'Stocks';
       const hasLiveSentiment = typeof a.longPct === 'number' && (a.source !== undefined || total > 0);
-      const isSyncPending = !hasLiveSentiment && !a.isSentimentDerived;
+      const isSyncPending = !isStock && !hasLiveSentiment && !a.isSentimentDerived;
       const ratioPct = total > 0 ? (cLong / total) * 100 : 50;
-      const longPct = isSyncPending ? 50 : Math.round(a.source ? (a.longPct ?? ratioPct) : ratioPct);
+      const longPct = (isStock || isSyncPending) ? 50 : Math.round(a.source ? (a.longPct ?? ratioPct) : ratioPct);
       
       // Conviction Logic: Calculate the extremity of the smart money positioning
-      const conviction = isSyncPending ? 0 : Math.min(100, Math.abs(longPct - 50) * 2.5);
+      const conviction = (isStock || isSyncPending) ? 0 : Math.min(100, Math.abs(longPct - 50) * 2.5);
       
       // Divergence Logic: Comparing Price vs Position
-      const isShortDivergence = !isSyncPending && price > (a.basePrice || 0) && longPct < 40;
-      const isLongDivergence = !isSyncPending && price < (a.basePrice || 0) && longPct > 60;
+      const isShortDivergence = !isStock && !isSyncPending && price > (a.basePrice || 0) && longPct < 40;
+      const isLongDivergence = !isStock && !isSyncPending && price < (a.basePrice || 0) && longPct > 60;
       
-      let thesis = isSyncPending ? "⚠️ DATA SYNC PENDING..." : "Monitoring Institutional Flows...";
-      let thesisColor = isSyncPending ? "#eab308" : "#71717a";
+      let thesis = isStock
+        ? "COT UNAVAILABLE — CFTC DOES NOT REPORT SINGLE STOCKS."
+        : isSyncPending ? "⚠️ DATA SYNC PENDING..." : "Monitoring Institutional Flows...";
+      let thesisColor = isStock ? "#94a3b8" : isSyncPending ? "#eab308" : "#71717a";
 
       if (isShortDivergence) {
         thesis = "🏦 BANKS ARE SELLING INTO STRENGTH. HOLD SHORT.";
@@ -50,7 +53,7 @@ const COTDeepDive: React.FC = () => {
         thesis, 
         thesisColor,
         isSyncPending,
-        signalClass: isSyncPending ? 'val-neutral' : longPct > 60 ? 'bias-bullish' : longPct < 40 ? 'bias-bearish' : 'val-neutral'
+        signalClass: (isStock || isSyncPending) ? 'val-neutral' : longPct > 60 ? 'bias-bullish' : longPct < 40 ? 'bias-bearish' : 'val-neutral'
       };
     }).sort((a, b) => b.conviction - a.conviction);
   }, [assets, marketData]);
@@ -106,6 +109,11 @@ const COTDeepDive: React.FC = () => {
                   </td>
                   
                   <td style={{ padding: '1.5rem' }}>
+                    {a.category === 'Stocks' ? (
+                      <div style={{ fontSize: '10px', fontWeight: 800, color: '#94a3b8', textAlign: 'center', lineHeight: 1.5, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                        COT unavailable<br />CFTC does not report single stocks
+                      </div>
+                    ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center' }}>
                       <div style={{ width: '160px', height: '8px', background: '#020617', borderRadius: '4px', overflow: 'hidden', display: 'flex' }}>
                          <div style={{ width: `${a.longPct}%`, background: '#22c55e', height: '100%', transition: 'width 1s ease' }} />
@@ -116,9 +124,13 @@ const COTDeepDive: React.FC = () => {
                          <span>{100 - a.longPct}% S</span>
                       </div>
                     </div>
+                    )}
                   </td>
 
                   <td style={{ padding: '1.5rem', textAlign: 'center' }}>
+                     {a.category === 'Stocks' ? (
+                       <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#64748b' }}>N/A</div>
+                     ) : (
                      <div style={{ 
                         display: 'inline-flex', 
                         alignItems: 'center', 
@@ -127,13 +139,14 @@ const COTDeepDive: React.FC = () => {
                         height: '50px', 
                         borderRadius: '50%', 
                         border: `2px solid ${a.conviction > 80 ? '#ef4444' : a.conviction > 50 ? '#eab308' : '#334155'}`,
-                        fontSize: '0.8rem',
-                        fontWeight: 900,
+                        fontSize: '0.8rem', 
+                        fontWeight: 900, 
                         color: a.conviction > 80 ? '#ef4444' : a.conviction > 50 ? '#eab308' : '#f8fafc',
                         background: a.conviction > 80 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(15, 23, 42, 0.5)'
                      }}>
                         {Math.round(a.conviction)}%
                      </div>
+                     )}
                   </td>
 
                   <td style={{ padding: '1.5rem' }}>

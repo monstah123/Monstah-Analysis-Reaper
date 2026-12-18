@@ -65,6 +65,8 @@ const COTHistory: React.FC<COTHistoryProps> = ({ initialSymbol = 'NASDAQ' }) => 
         const data = await res.json();
         if (data.success) {
           setHistory(data.history);
+        } else {
+          setHistory([]);
         }
       } catch (e) {
         console.error('Failed to fetch COT history:', e);
@@ -118,6 +120,10 @@ const COTHistory: React.FC<COTHistoryProps> = ({ initialSymbol = 'NASDAQ' }) => 
             {symbols.map(s => <option key={s.id} value={s.id}>Symbol: {s.name}</option>)}
           </select>
         </div>
+      </div>
+
+      <div style={{ marginBottom: '1rem', fontSize: '11px', color: '#8e8e93' }}>
+        COT unavailable — CFTC does not report single stocks. History is limited to CFTC-reported futures and options markets.
       </div>
 
       {/* Chart Section */}

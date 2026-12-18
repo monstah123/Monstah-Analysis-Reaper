@@ -165,11 +165,17 @@ const AnalysisTable: React.FC<AnalysisTableProps> = ({ assets, onRowClick }) => 
                   const macroTitle = meta && meta.value !== null && meta.value !== undefined
                     ? `${meta.label}: ${meta.value}${meta.unit}${meta.date ? ` · ${formatMacroDate(meta.date)}` : ''}`
                     : undefined;
+                  const isCotUnavailable = col.key === 'cot' && asset.category === 'Stocks';
+                  const value = asset[col.key as keyof AssetData] as number;
 
                   return (
                   <td key={col.key} className={`metric-cell ${col.hideMobile ? 'hide-mobile' : ''}`}>
-                    <span className={`metric-pill ${getValueClass(asset[col.key as keyof AssetData] as number)}`} title={macroTitle} style={{ cursor: macroTitle ? 'help' : undefined }}>
-                      {(asset[col.key as keyof AssetData] as number) > 0 ? `+${asset[col.key as keyof AssetData]}` : asset[col.key as keyof AssetData]}
+                    <span
+                      className={`metric-pill ${getValueClass(isCotUnavailable ? 0 : value)}`}
+                      title={isCotUnavailable ? 'COT unavailable — CFTC does not report single stocks' : macroTitle}
+                      style={{ cursor: (isCotUnavailable || macroTitle) ? 'help' : undefined }}
+                    >
+                      {isCotUnavailable ? 'N/A' : value > 0 ? `+${value}` : value}
                     </span>
                   </td>
                   );

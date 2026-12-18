@@ -42,11 +42,16 @@ const Sentiment: React.FC = () => {
     return [...assets].sort((a, b) => (b.cot || 0) - (a.cot || 0));
   }, [assets]);
 
+  const stockAssets = useMemo(
+    () => assets.filter(a => a.category === 'Stocks'),
+    [assets]
+  );
+
   // Reaper 17.0 - Institutional Parity Charting
   const cotChartData = useMemo(() => {
     if (!sortedAssets.length) return [];
     return sortedAssets
-      .filter(a => a.name)
+      .filter(a => a.name && a.category !== 'Stocks')
       .map(a => {
         // Use the synchronized state from AppContext (Zero-Failure Protocol)
         const long = a.longPct ?? 50;
@@ -122,6 +127,11 @@ const Sentiment: React.FC = () => {
           <div>
             <h2 className="settings-section-title" style={{ color: '#fff' }}>🏦 Institutional Positioning (COT)</h2>
             <p className="settings-hint">Smart money (Non-commercials) net longs vs shorts — Updates Every Friday.</p>
+            {stockAssets.length > 0 && (
+              <p className="settings-hint" style={{ marginTop: '0.35rem', color: '#94a3b8' }}>
+                COT unavailable — CFTC does not report single stocks. Excluded: {stockAssets.map(a => a.name).join(', ')}.
+              </p>
+            )}
           </div>
           <div className="verified-badge" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6', borderColor: 'rgba(59, 130, 246, 0.3)' }}>
             ✓ CFTC GOV DATA PULSE

@@ -2,6 +2,7 @@ import http from 'http';
 import https from 'https';
 import zlib from 'zlib';
 import fs from 'fs';
+import { fetchStockSignals } from './lib/stockSignals.js';
 
 const PORT = 4318;
 
@@ -506,6 +507,32 @@ const server = http.createServer(async (req, res) => {
             console.error(`[FRED] Error fetching ${series_id}:`, e.message);
             res.writeHead(503, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: `FRED unavailable: ${e.message}`, series_id }));
+        }
+    } else if (req.url.startsWith('/api/stock-signals')) {
+        try {
+            const url = new URL(req.url, `http://localhost:${PORT}`);
+            const symbolsParam = url.searchParams.get('symbols') || '';
+            const assetIds = symbolsParam
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+            const stocks = await fetchStockSignals(assetIds);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                success: true,
+                stocks,
+                count: Object.keys(stocks).length,
+                lastUpdated: Date.now()
+            }));
+        } catch (e) {
+            console.error('[StockSignals] Error:', e.message);
+            res.writeHead(502, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+                success: false,
+                error: 'Live stock signals unavailable',
+                detail: e.message
+            }));
         }
     } else if (req.url.startsWith('/api/snatcher')) {
         const url = new URL(req.url, `http://localhost:${PORT}`);

@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { AssetData } from '../data/assetRegistry';
+import type { AssetData, StockSignalData } from '../data/assetRegistry';
 import { TERMINAL_ASSETS, generateNeuralSparkline } from '../data/assetRegistry';
 import { fetchCryptoPrices, fetchCryptoPriceHistory } from '../services/coinGecko';
 import { fetchSnatcherQuote } from '../services/alphaVantage';
@@ -223,20 +223,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       let scores = { gdp: 0, inflation: 0, interestRates: 0, employmentChange: 0, unemploymentRate: 0 };
       
       // --- 4. Official Institutional, Retail & Macro Neural Sync (Total Parity) ---
+      // Stock-specific live signals run in parallel and are isolated from the COT pipeline.
       let neuralData: Record<string, any> = {};
       let neuralMacro: any = null;
       let neuralYields: any = null;
-      try {
-        const res = await fetch('/api/sentiment');
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success) {
-            neuralData = json.sentiment || json.data || {};
-            neuralMacro = json.macro || null;
-            neuralYields = json.yields || null;
-          }
-        }
-      } catch (e) {}
+      let stockSignals: Record<string, any> = {};
+
+      const sentimentRequest = fetch('/api/sentiment')
+        .then(res => (res.ok ? res.json() : null))
+        .catch(() => null);
+      // Fetch the full built-in stock universe so newly self-healed assets are covered too.
+      const stockRequest = fetch('/api/stock-signals')
+        .then(res => (res.ok ? res.json() : null))
+        .catch(() => null);
+
+      const [sentimentJson, stockJson] = await Promise.all([sentimentRequest, stockRequest]);
+      if (sentimentJson?.success) {
+        neuralData = sentimentJson.sentiment || sentimentJson.data || {};
+        neuralMacro = sentimentJson.macro || null;
+        neuralYields = sentimentJson.yields || null;
+      }
+      if (stockJson?.success && stockJson.stocks) {
+        stockSignals = stockJson.stocks;
+      }
 
       if (neuralYields) {
         setYields(neuralYields);
@@ -273,6 +282,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       setAssets(prevAssets => {
         return prevAssets.map((a: AssetData) => {
+          // Isolated stock scoring path: live stock-specific signals, no CFTC COT.
+          if (a.category === 'Stocks') {
+            const stockSignal = stockSignals[a.id];
+            if (!stockSignal) return a; // Preserve last good stock score during a feed outage.
+
+            const freshMarket = updates[a.id] || marketData[a.id];
+            const priceTrend = freshMarket?.change24h ?? stockSignal.raw?.changePct ?? 0;
+            let calculatedTrend = 0;
+            if (priceTrend >= 0.5) calculatedTrend = 2;
+            else if (priceTrend >= 0.1) calculatedTrend = 1;
+            else if (priceTrend <= -0.5) calculatedTrend = -2;
+            else if (priceTrend <= -0.1) calculatedTrend = -1;
+
+            const stockData: StockSignalData = {
+              signals: stockSignal.signals,
+              raw: stockSignal.raw,
+              source: stockSignal.source,
+              lastUpdated: stockSignal.lastUpdated,
+            };
+
+            return {
+              ...a,
+              ...scores,
+              retailLong: 50,
+              retailShort: 50,
+              retailPos: 0,
+              cot: 0,
+              cotLong: undefined,
+              cotShort: undefined,
+              longPct: 50,
+              score: stockSignal.score,
+              bias: stockSignal.bias,
+              trend: calculatedTrend,
+              stockData,
+              source: stockSignal.source,
+              isSentimentDerived: false,
+            };
+          }
+
           const data = neuralData[a.id];
           let cL: number | undefined = a.cotLong ?? undefined;
           let cS: number | undefined = a.cotShort ?? undefined;

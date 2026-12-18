@@ -1,5 +1,32 @@
 export type AssetCategory = 'Forex' | 'Indices' | 'Stocks' | 'Commodities' | 'Crypto';
 
+export interface StockSignalData {
+  signals: {
+    relativeStrength: number;
+    trend: number;
+    rsi: number;
+    analyst: number;
+    fundamentals: number;
+  };
+  raw?: {
+    price?: number | null;
+    changePct?: number | null;
+    perf1M?: number | null;
+    perf3M?: number | null;
+    perf6M?: number | null;
+    perfYTD?: number | null;
+    rsi?: number | null;
+    sma50?: number | null;
+    sma200?: number | null;
+    peTTM?: number | null;
+    epsTTM?: number | null;
+    analystMark?: number | null;
+    relativeVolume?: number | null;
+  };
+  source?: string;
+  lastUpdated?: number;
+}
+
 export interface AssetData {
   id: string;
   name: string;
@@ -32,6 +59,7 @@ export interface AssetData {
   retailProxyShort?: number; // CFTC non-reportable short %
   snatcherActive?: boolean; // True if ReaperSnatcher successfully pulled this client-side
   source?: string; // Institutional data source
+  stockData?: StockSignalData; // Live stock-specific signal breakdown (stocks only)
   isSentimentDerived?: boolean; // True if using news fallback
 }
 

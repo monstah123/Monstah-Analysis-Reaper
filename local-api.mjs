@@ -521,7 +521,12 @@ const server = http.createServer(async (req, res) => {
             'GBPJPY': 'GBPJPY=X', 'GBPNZD': 'GBPNZD=X', 'NZDUSD': 'NZDUSD=X',
             'NVDA': 'NVDA', 'AAPL': 'AAPL', 'AMZN': 'AMZN', 'GOOGL': 'GOOGL',
             'META': 'META', 'MSFT': 'MSFT', 'IBM': 'IBM', 'TSLA': 'TSLA',
-            'AMD': 'AMD', 'ORCL': 'ORCL'
+            'AMD': 'AMD', 'ORCL': 'ORCL', 'JPM': 'JPM', 'V': 'V', 'XOM': 'XOM',
+            'LLY': 'LLY', 'WMT': 'WMT', 'COST': 'COST', 'AVGO': 'AVGO', 'NFLX': 'NFLX',
+            'BRK.B': 'BRK-B', 'PLTR': 'PLTR', 'TSM': 'TSM', 'MU': 'MU', 'QCOM': 'QCOM',
+            'INTC': 'INTC', 'CRM': 'CRM', 'NOW': 'NOW', 'ADBE': 'ADBE', 'CRWD': 'CRWD',
+            'JNJ': 'JNJ', 'PG': 'PG', 'KO': 'KO', 'MCD': 'MCD', 'UNH': 'UNH',
+            'HD': 'HD', 'CVX': 'CVX', 'CAT': 'CAT'
         };
         
         const BASELINES = {
@@ -533,7 +538,13 @@ const server = http.createServer(async (req, res) => {
             'GBPJPY': [150, 250], 'GBPNZD': [1.5, 2.8], 'NZDUSD': [0.4, 0.9],
             'NVDA': [10, 5000], 'AAPL': [1, 10000], 'AMZN': [1, 10000], 'GOOGL': [1, 10000],
             'META': [1, 10000], 'MSFT': [1, 10000], 'IBM': [1, 10000], 'TSLA': [1, 10000],
-            'AMD': [1, 10000], 'ORCL': [1, 10000]
+            'AMD': [1, 10000], 'ORCL': [1, 10000], 'JPM': [1, 10000], 'V': [1, 10000],
+            'XOM': [1, 10000], 'LLY': [1, 10000], 'WMT': [1, 10000], 'COST': [1, 10000],
+            'AVGO': [1, 10000], 'NFLX': [1, 10000], 'BRK.B': [1, 10000], 'PLTR': [1, 10000],
+            'TSM': [1, 10000], 'MU': [1, 10000], 'QCOM': [1, 10000], 'INTC': [1, 10000],
+            'CRM': [1, 10000], 'NOW': [1, 10000], 'ADBE': [1, 10000], 'CRWD': [1, 10000],
+            'JNJ': [1, 10000], 'PG': [1, 10000], 'KO': [1, 10000], 'MCD': [1, 10000],
+            'UNH': [1, 10000], 'HD': [1, 10000], 'CVX': [1, 10000], 'CAT': [1, 10000]
         };
 
         if (!symbol || !TICKERS[symbol]) {

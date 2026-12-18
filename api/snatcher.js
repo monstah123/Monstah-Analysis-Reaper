@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { fetchStockSignals } from '../lib/stockSignals.js';
 
 /**
  * ReaperSnatcher v24.0 - THE INSTITUTIONAL JSON RESET
@@ -124,6 +125,34 @@ const BASELINES = {
 };
 
 export default async function handler(req, res) {
+  // Live stock-specific scoring (reuses this existing serverless function so
+  // the Hobby plan's 12-function deployment limit is not exceeded).
+  if (req.query?.action === 'stock-signals') {
+    try {
+      const symbolsParam = String(req.query?.symbols || '');
+      const assetIds = symbolsParam
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const stocks = await fetchStockSignals(assetIds);
+      res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
+      return res.status(200).json({
+        success: true,
+        stocks,
+        count: Object.keys(stocks).length,
+        lastUpdated: Date.now()
+      });
+    } catch (error) {
+      console.error('[StockSignals] Error:', error);
+      return res.status(502).json({
+        success: false,
+        error: 'Live stock signals unavailable',
+        detail: error.message
+      });
+    }
+  }
+
   const { symbol } = req.query;
   const ticker = TICKERS[symbol];
 

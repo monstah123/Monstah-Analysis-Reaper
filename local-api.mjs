@@ -508,34 +508,37 @@ const server = http.createServer(async (req, res) => {
             res.writeHead(503, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: `FRED unavailable: ${e.message}`, series_id }));
         }
-    } else if (req.url.startsWith('/api/stock-signals')) {
-        try {
-            const url = new URL(req.url, `http://localhost:${PORT}`);
-            const symbolsParam = url.searchParams.get('symbols') || '';
-            const assetIds = symbolsParam
-                .split(',')
-                .map((s) => s.trim())
-                .filter(Boolean);
-
-            const stocks = await fetchStockSignals(assetIds);
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({
-                success: true,
-                stocks,
-                count: Object.keys(stocks).length,
-                lastUpdated: Date.now()
-            }));
-        } catch (e) {
-            console.error('[StockSignals] Error:', e.message);
-            res.writeHead(502, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({
-                success: false,
-                error: 'Live stock signals unavailable',
-                detail: e.message
-            }));
-        }
     } else if (req.url.startsWith('/api/snatcher')) {
         const url = new URL(req.url, `http://localhost:${PORT}`);
+
+        if (url.searchParams.get('action') === 'stock-signals') {
+            try {
+                const symbolsParam = url.searchParams.get('symbols') || '';
+                const assetIds = symbolsParam
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+
+                const stocks = await fetchStockSignals(assetIds);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({
+                    success: true,
+                    stocks,
+                    count: Object.keys(stocks).length,
+                    lastUpdated: Date.now()
+                }));
+            } catch (e) {
+                console.error('[StockSignals] Error:', e.message);
+                res.writeHead(502, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({
+                    success: false,
+                    error: 'Live stock signals unavailable',
+                    detail: e.message
+                }));
+            }
+            return;
+        }
+
         const symbol = url.searchParams.get('symbol');
         
         const TICKERS = {

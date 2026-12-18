@@ -233,7 +233,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .then(res => (res.ok ? res.json() : null))
         .catch(() => null);
       // Fetch the full built-in stock universe so newly self-healed assets are covered too.
-      const stockRequest = fetch('/api/stock-signals')
+      const stockRequest = fetch('/api/snatcher?action=stock-signals')
         .then(res => (res.ok ? res.json() : null))
         .catch(() => null);
 
